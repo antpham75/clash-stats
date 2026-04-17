@@ -1,0 +1,175 @@
+.deck {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 columns */
+    gap: 15px;
+    max-width: 500px;  /* controls overall deck width */
+    outline: 1px solid red;
+    width: fit-content;
+}
+
+.card {
+    display: flex;             /* stack image and text vertically */
+    flex-direction: column;    
+    align-items: center;       /* center horizontally */
+    justify-content: center;   /* optional: center vertically in container */
+    font-size: 12px;
+    text-align: center;        /* ensure text is centered under icon */
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.card-name {
+    font-size: 20px;
+    margin-top: 4px;
+}
+
+a.card-link, 
+a.player-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.card-link:hover .card-icon{
+    transform: scale(1.1);
+}
+
+.card-level {
+    font-size: 16px;
+    color: #272727;
+}
+
+.card-icon {
+    display: block;
+    width: 100px;
+    height: 140px;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.card-icon img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.card-evolved {
+    font-size: 15px;
+    font-weight: bold;
+    color:rgb(133, 57, 204);
+}
+
+.card-hero {
+    font-size: 15px;
+    font-weight: bold;
+    color:#FFD700;
+}
+
+.card-rarity {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.rarity-common {
+    color: #b0b0b0;
+}
+
+.rarity-rare {
+    color: #d89831;
+}
+
+.rarity-epic {
+    color: #a335ee;
+}
+
+.rarity-legendary {
+    color: #3ca85d;
+}
+
+.rarity-champion {
+    color: #e0d460;
+}
+
+.stat-title {
+    font-weight: bold;
+    margin-right: 4px;
+    font-family: Arial;
+}
+
+.stat-value {
+    font-family: Arial;
+}
+
+
+
+/* battle-data styling */
+
+.battles {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* centers battle-card horizontally */
+}
+.battle-card {
+    background: #b4b4b4fd;
+    border-radius: 12px;
+    padding: 12px;
+    width: 70%;
+    margin-bottom: 32px;
+}
+
+.battle-type {
+    font-family: Arial;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.battle-sides {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.battle-team,
+.battle-opponent {
+    width: 50%;
+}
+
+.battle-opponent {
+    text-align: right;
+}
+
+.player {
+    margin-bottom: 10px;
+}
+
+.player-name {
+    font-size: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.battle-opponent .deck {
+    margin-left: auto;
+    justify-items: end; 
+    
+}
+
+.battle-card .deck {
+    gap: 4px 4px;
+}
+
+.battle-time {
+    text-align: center;
+    font-size: 0.9rem;
+    margin-top: 2px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+
+
+
+
+
+
+
+

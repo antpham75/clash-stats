@@ -1,0 +1,77 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+{% for battle in battles %}
+<div class="battles">
+    <div class="battle-card">
+
+        <!-- Battle type -->
+        <div class="battle-type">
+            {{ battle["game_mode_name"] }}
+        </div>
+
+        <div class="battle-time">
+            {{ battle["time"].strftime("%b %d, %Y %I:%M %p") }}
+        </div>
+
+        <!-- Result -->
+        <div class="battle-result {{ 'win' if battle['is_win'] else 'loss' }}">
+            {{ "Win" if battle["is_win"] else "Loss" }}
+        </div>
+
+        <!-- Teams container -->
+        <div class="battle-sides">
+
+            <!-- LEFT: Your team -->
+            <div class="battle-team">
+                <a href="{{ url_for('player_stats', player_tag=battle['player_tag']) }}" class="player-link">
+                    <span class="player-name">{{ battle["player_name"] }}</span>
+                </a>
+                <span class="crowns">{{ battle["player_crowns"] }} 👑</span>
+
+                <div class="deck">
+                    {% for card in battle["player_cards"] %}
+                        <div class="card">
+                            <img
+                                src="{{
+                                    card['evolution_icon_url'] if card['variant'] == 'evolution'
+                                    else card['hero_icon_url'] if card['variant'] == 'hero'
+                                    else card['normal_icon_url']
+                                }}"
+                                alt="{{ card['name'] }}"
+                                class="card-icon"
+                            >
+                            <div class="card-level">Lv {{ card["card_level"] }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- RIGHT: Opponent -->
+            <div class="battle-opponent">
+                <a href="{{ url_for('player_stats', player_tag=battle['opponent_tag']) }}" class="player-link">
+                    <span class="player-name">{{ battle["opponent_name"] }}</span>
+                </a>
+                <span class="crowns">{{ battle["opponent_crowns"] }} 👑</span>
+
+                <div class="deck">
+                    {% for card in battle["opponent_cards"] %}
+                        <div class="card">
+                            <img
+                                src="{{
+                                    card['evolution_icon_url'] if card['variant'] == 'evolution'
+                                    else card['hero_icon_url'] if card['variant'] == 'hero'
+                                    else card['normal_icon_url']
+                                }}"
+                                alt="{{ card['name'] }}"
+                                class="card-icon"
+                            >
+                            <div class="card-level">Lv {{ card["card_level"] }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endfor %}
