@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ player.name }}'s Clash Royale Stats</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>{{ player.name }} ({{ player.tag }})</h1>
+
+<p>
+    <span class="stat-title">Trophies:</span>
+    <span class="stat-value">{{ player.trophies }}</span>
+</p>
+
+<p>
+    <span class="stat-title">Current Arena:</span>
+    <span class="stat-value">{{ player.arenaName }}</span>
+</p>
+
+<p>
+    <span class="stat-title">XP Level:</span>
+    <span class="stat-value">{{ player.expLevel }}</span>
+</p>
+
+<p>
+    <span class="stat-title">Total Battles Played:</span>
+    <span class="stat-value">{{ player.battleCount }}</span>,
+    
+    <span class="stat-title">Wins:</span>
+    <span class="stat-value">{{ player.wins }}</span> |
+    
+    <span class="stat-title">Losses:</span>
+    <span class="stat-value">{{ player.losses }}</span>
+</p>
+
+
+    {% if player.clanName %}
+    <p>
+        <span class="stat-title">Clan:</span>
+        <span class="stat-value">{{ player.clanName }}</span>,
+        
+        <span class="stat-title">Role:</span>
+        <span class="stat-value">{{ player.clanRole }}</span>
+    </p>
+{% else %}
+    <p>
+        <span class="stat-title">Clan:</span>
+        <span class="stat-value not-in-clan">Not in a clan</span>
+    </p>
+{% endif %}
+
+
+    <h2> <span class="stat-title">Current deck:</span> </h2>
+
+        <div class="deck">
+
+            {% for card in player.deck %}
+              
+                    <div class="card">
+                
+                        <div class="card-icon">
+                            <img src="{{ card.iconUrl }}" alt="{{ card.name }}">
+                        </div>
+
+                        {% if card.type == "evolution" %}
+                            <div class="card-evolved"> EVOLVED </div>
+                        {% elif card.type == "hero" %}
+                            <div class="card-hero"> HERO </div>
+                        {% endif %}
+
+                        <div class="card-name"> {{ card.name }} </div>
+
+                        <div class="card-rarity rarity-{{ card.rarity | lower }}"> 
+                            {{ card.rarity }} 
+                        </div>
+
+                        <div class="card-level"> Level {{ card.level }} </div>
+                        
+                    </div>
+
+               
+            {% endfor %}
+            
+        </div>
+
+        <div class="deck-stat-title"> Average Elixir Cost: </div>
+        {{ player.avgElixirCost }} 
+
+        <div class="deck-stat-title"> 4-card cycle: </div>
+        {{ player.fourCardCycle}}
+        
+    <br>
+
+</body>
+</html>

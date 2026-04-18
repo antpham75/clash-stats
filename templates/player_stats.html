@@ -1,95 +1,167 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ player.name }}'s Clash Royale Stats</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <h1>{{ player.name }} ({{ player.tag }})</h1>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
-<p>
-    <span class="stat-title">Trophies:</span>
-    <span class="stat-value">{{ player.trophies }}</span>
-</p>
+<div class="player-stats">
+    <h1>{{ player_tag }} — Last 30 Days</h1>
 
-<p>
-    <span class="stat-title">Current Arena:</span>
-    <span class="stat-value">{{ player.arenaName }}</span>
-</p>
+    <!-- Record -->
+    <div class="stat-card">
+        <h2>Record</h2>
+        <span class="wins">{{ stats["wins"] }}W</span> - <span class="losses">{{ stats["losses"] }}L</span>
+    </div>
 
-<p>
-    <span class="stat-title">XP Level:</span>
-    <span class="stat-value">{{ player.expLevel }}</span>
-</p>
-
-<p>
-    <span class="stat-title">Total Battles Played:</span>
-    <span class="stat-value">{{ player.battleCount }}</span>,
-    
-    <span class="stat-title">Wins:</span>
-    <span class="stat-value">{{ player.wins }}</span> |
-    
-    <span class="stat-title">Losses:</span>
-    <span class="stat-value">{{ player.losses }}</span>
-</p>
-
-
-    {% if player.clanName %}
-    <p>
-        <span class="stat-title">Clan:</span>
-        <span class="stat-value">{{ player.clanName }}</span>,
-        
-        <span class="stat-title">Role:</span>
-        <span class="stat-value">{{ player.clanRole }}</span>
-    </p>
-{% else %}
-    <p>
-        <span class="stat-title">Clan:</span>
-        <span class="stat-value not-in-clan">Not in a clan</span>
-    </p>
-{% endif %}
-
-
-    <h2> <span class="stat-title">Current deck:</span> </h2>
-
-        <div class="deck">
-
-            {% for card in player.deck %}
-              
-                    <div class="card">
-                
-                        <div class="card-icon">
-                            <img src="{{ card.iconUrl }}" alt="{{ card.name }}">
-                        </div>
-
-                        {% if card.type == "evolution" %}
-                            <div class="card-evolved"> EVOLVED </div>
-                        {% elif card.type == "hero" %}
-                            <div class="card-hero"> HERO </div>
-                        {% endif %}
-
-                        <div class="card-name"> {{ card.name }} </div>
-
-                        <div class="card-rarity rarity-{{ card.rarity | lower }}"> 
-                            {{ card.rarity }} 
-                        </div>
-
-                        <div class="card-level"> Level {{ card.level }} </div>
-                        
-                    </div>
-
-               
-            {% endfor %}
-            
+    <!-- Card Levels -->
+    <div class="stat-card">
+        <h2>Average Card Levels</h2>
+        <div class="stat-row">
+            <span class="stat-label">Your Avg Level</span>
+            <span class="stat-value">{{ stats["avg_player_card_level"] }}</span>
         </div>
+        <div class="stat-row">
+            <span class="stat-label">Opponent Avg Level</span>
+            <span class="stat-value">{{ stats["avg_opponent_card_level"] }}</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Avg Level Difference</span>
+            <span class="stat-value {{ 'positive' if stats['avg_card_level_diff'] > 0 else 'negative' }}">
+                {{ stats["avg_card_level_diff"] }}
+            </span>
+        </div>
+    </div>
 
-        <div class="deck-stat-title"> Average Elixir Cost: </div>
-        {{ player.avgElixirCost }} 
+    <!-- Elixir Leak -->
+    <div class="stat-card">
+        <h2>Elixir Leak</h2>
+        <div class="stat-row">
+            <span class="stat-label">Avg Elixir Leak Difference</span>
+            <span class="stat-value {{ 'negative' if stats['avg_elixir_leak_diff'] > 0 else 'positive' }}">
+                {{ stats["avg_elixir_leak_diff"] }}
+            </span>
+        </div>
+    </div>
 
-        <div class="deck-stat-title"> 4-card cycle: </div>
-        {{ player.fourCardCycle}}
-        
-    <br>
+    <!-- Elixir Cost -->
+    {% set elixir_brackets = [
+        ("0 - 2", "0_2"),
+        ("2 - 4", "2_4"),
+        ("4 - 6", "4_6"),
+        ("6 - 8", "6_8")
+    ] %}
 
-</body>
-</html>
+    <div class="stat-card">
+        <h2>Elixir Cost</h2>
+        <div class="stat-row">
+            <span class="stat-label">Avg Elixir Cost Lost To</span>
+            <span class="stat-value">{{ stats["avg_elixir_cost_lost_to"] }}</span>
+        </div>
+        <h3>Vs Opponent Avg Elixir Cost</h3>
+        {% for label, bracket in elixir_brackets %}
+            {% set total = stats["total_" ~ bracket] %}
+            {% if total and total > 0 %}
+            <div class="stat-row">
+                <span class="stat-label">{{ label }} elixir</span>
+                <span class="stat-value">
+                    {{ total }} battles —
+                    {{ stats["winrate_" ~ bracket] }}% win rate
+                </span>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Card Encounters -->
+    {% set encounter_categories = [
+        ("Most Encountered Card",          "most_encountered_card"),
+        ("Least Encountered Card",         "least_encountered_card"),
+        ("Most Encountered Troop",         "most_encountered_troop"),
+        ("Least Encountered Troop",        "least_encountered_troop"),
+        ("Most Encountered Building",      "most_encountered_building"),
+        ("Least Encountered Building",     "least_encountered_building"),
+        ("Most Encountered Spell",         "most_encountered_spell"),
+        ("Least Encountered Spell",        "least_encountered_spell"),
+        ("Most Encountered Win Condition", "most_encountered_win_con"),
+        ("Least Encountered Win Condition","least_encountered_win_con")
+    ] %}
+
+    <div class="stat-card">
+        <h2>Card Encounters</h2>
+        {% for label, key in encounter_categories %}
+            {% set card = stats["card_encounters"].get(key) %}
+            {% if card %}
+            <div class="stat-row">
+                <span class="stat-label">{{ label }}</span>
+                <div class="encounter-card">
+                    <img
+                        src="{{ card['normal_icon_url'] }}"
+                        alt="{{ card['name'] }}"
+                        class="card-icon"
+                    >
+                    <span class="card-name">{{ card["name"] }}</span>
+                    <span class="card-frequency">{{ card["frequency"] }}x</span>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Win Rate by Card Type -->
+    {% set winrate_categories = [
+        ("Best Win Rate vs Troop",          "best_winrate_vs_troop",        "normal_icon_url"),
+        ("Worst Win Rate vs Troop",         "worst_winrate_vs_troop",       "normal_icon_url"),
+        ("Best Win Rate vs Building",       "best_winrate_vs_building",     "normal_icon_url"),
+        ("Worst Win Rate vs Building",      "worst_winrate_vs_building",    "normal_icon_url"),
+        ("Best Win Rate vs Spell",          "best_winrate_vs_spell",        "normal_icon_url"),
+        ("Worst Win Rate vs Spell",         "worst_winrate_vs_spell",       "normal_icon_url"),
+        ("Best Win Rate vs Win Condition",  "best_winrate_vs_win_con",      "normal_icon_url"),
+        ("Worst Win Rate vs Win Condition", "worst_winrate_vs_win_con",     "normal_icon_url")
+    ] %}
+
+    <div class="stat-card">
+        <h2>Win Rate by Card Type</h2>
+        {% for label, key, icon_key in winrate_categories %}
+            {% set card = stats.get(key) %}
+            {% if card %}
+            <div class="stat-row">
+                <span class="stat-label">{{ label }}</span>
+                <div class="encounter-card">
+                    <img
+                        src="{{ card[icon_key] }}"
+                        alt="{{ card['name'] }}"
+                        class="card-icon"
+                    >
+                    <span class="card-name">{{ card["name"] }}</span>
+                    <span class="card-winrate">{{ card["win_rate"] }}%</span>
+                    <span class="card-total">{{ card["total_battles"] }} battles</span>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Win Rate vs Evolutions -->
+    {% for group_label, group_key in [
+        ("Best Win Rate vs Evolutions",  "best_winrate_vs_evolutions"),
+        ("Worst Win Rate vs Evolutions", "worst_winrate_vs_evolutions")
+    ] %}
+    <div class="stat-card">
+        <h2>{{ group_label }}</h2>
+        {% for card in stats["winrate_vs_evolutions"][group_key] %}
+        <div class="stat-row">
+            <span class="stat-rank">#{{ loop.index }}</span>
+            <div class="encounter-card">
+                <img
+                    src="{{ card['evolution_icon_url'] }}"
+                    alt="{{ card['name'] }}"
+                    class="card-icon"
+                >
+                <span class="card-name">{{ card["name"] }}</span>
+                <span class="card-winrate">{{ card["win_rate"] }}%</span>
+                <span class="card-total">{{ card["total_battles"] }} battles</span>
+            </div>
+        </div>
+        {% else %}
+            <p>Not enough data yet.</p>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+</div>
