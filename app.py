@@ -37,6 +37,7 @@ app = Flask(__name__)
 
 
 
+
 # API functions -----------------------------------------------------------------------------------
 
 def req_api_player_profile(tag) -> dict | None:
@@ -196,6 +197,13 @@ def store_battle(conn, player_tag: str, battle: dict):
     Parses a single battle dict from the CR API and inserts it
     into the Battle and Battle_Cards tables.
     """
+
+    game_mode_id = battle.get("gameMode", {}).get("id", None)
+
+    if game_mode_id not in ALLOWED_GAME_MODE_IDS:
+        return
+    
+
     team = battle.get("team", [{}])[0]
     opponent = battle.get("opponent", [{}])[0]
 
@@ -203,16 +211,9 @@ def store_battle(conn, player_tag: str, battle: dict):
     
     if battle_tag != player_tag:
         print("Player tag did not match player tag found in battle")
+        print(json.dumps(battle, indent=3))
         return
     
-    
-
-    game_mode_id = battle.get("gameMode", {}).get("id", None)
-
-    if game_mode_id not in ALLOWED_GAME_MODE_IDS:
-        return
-
-
     opponent_tag = opponent.get("tag", "")
     player_name = team.get("name", "")
     opponent_name = opponent.get("name", "")
